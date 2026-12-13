@@ -2,6 +2,10 @@ package com.duoc.mpazpro.controller;
 
 import com.duoc.mpazpro.dto.response.*;
 import com.duoc.mpazpro.service.DocenteCurriculoService;
+import com.duoc.mpazpro.service.CurriculoService;
+import com.duoc.mpazpro.dto.request.UnidadRequest;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 
 import lombok.RequiredArgsConstructor;
 
@@ -22,6 +26,15 @@ import java.util.List;
 public class DocenteCurriculoController {
 
     private final DocenteCurriculoService service;
+    private final CurriculoService curriculoService;
+
+    @PostMapping("/unidades")
+    @ResponseStatus(HttpStatus.CREATED)
+    public UnidadResponse crearUnidad(
+            @Valid @RequestBody UnidadRequest request
+    ) {
+        return curriculoService.crearUnidad(request);
+    }
 
     @GetMapping("/asignaturas")
     public List<AsignaturaResponse> asignaturas() {

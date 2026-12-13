@@ -56,11 +56,11 @@ public class PublicacionService {
                 anterior == EstadoMaterial.DESHABILITADO;
         };
 
-        if (!permitido) {
+        if (!permitido && anterior != nuevo) {
 
             throw new ResponseStatusException(
                 HttpStatus.CONFLICT,
-                "Cambio de estado no permitido"
+                "No se puede cambiar la unidad de " + anterior + " a " + nuevo
             );
         }
 
@@ -108,7 +108,7 @@ public class PublicacionService {
 
                     throw new ResponseStatusException(
                         HttpStatus.CONFLICT,
-                        "Cada objetivo necesita material autorizado o publicado"
+                        "El objetivo " + objetivo.getTitulo() + " necesita material " + (nuevo == EstadoMaterial.PUBLICADO ? "publicado" : "autorizado o publicado")
                     );
                 }
             }

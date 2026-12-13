@@ -178,6 +178,10 @@ public class MaterialService {
         EstadoMaterial anterior = material.getEstado();
         EstadoMaterial nuevo = request.estado();
 
+        if (anterior == nuevo) {
+            return convertir(material);
+        }
+
         boolean permitido = switch (nuevo) {
 
             case AUTORIZADO, RECHAZADO ->
@@ -200,7 +204,7 @@ public class MaterialService {
 
             throw new ResponseStatusException(
                 HttpStatus.CONFLICT,
-                "Cambio de estado no permitido"
+                "No se puede cambiar el material de " + anterior + " a " + nuevo
             );
         }
 
