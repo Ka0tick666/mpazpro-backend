@@ -31,6 +31,21 @@ public class AsignacionService {
             AsignacionRequest request,
             String correo
     ) {
+        return crearInterna(request, correo, false);
+    }
+
+    public AsignacionResponse crearPendiente(
+            AsignacionRequest request,
+            String correo
+    ) {
+        return crearInterna(request, correo, true);
+    }
+
+    private AsignacionResponse crearInterna(
+            AsignacionRequest request,
+            String correo,
+            boolean pendiente
+    ) {
 
         Usuario docente = buscarUsuario(correo);
 
@@ -60,8 +75,10 @@ public class AsignacionService {
                 || !Boolean.TRUE.equals(
                     objetivo.getUnidad().getAsignatura().getActiva()
                 )
-                || objetivo.getUnidad().getEstado()
-                    != EstadoMaterial.PUBLICADO) {
+                || (!pendiente && objetivo.getUnidad().getEstado()
+                    != EstadoMaterial.PUBLICADO)
+                || (pendiente && objetivo.getUnidad().getEstado()
+                    != EstadoMaterial.EN_REVISION)) {
 
             throw new ResponseStatusException(
                 HttpStatus.CONFLICT,
@@ -72,7 +89,8 @@ public class AsignacionService {
         boolean tieneMaterial = !materialRepository
             .findByObjetivoIdAndEstadoOrderByOrdenAsc(
                 objetivo.getId(),
-                EstadoMaterial.PUBLICADO
+                pendiente ? EstadoMaterial.EN_REVISION
+                          : EstadoMaterial.PUBLICADO
             )
             .isEmpty();
 
